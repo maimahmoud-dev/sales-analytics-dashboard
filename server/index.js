@@ -134,7 +134,7 @@ app.get('/api/health', (req, res) => {
   res.json({ ok: true, service: 'sales-analytics-dashboard', source: STORE_API_URL, last_sync_at: meta.last_sync_at, orders: meta.order_count, time: new Date().toISOString() });
 });
 
-app.post('/api/refresh', requireAuth, async (req, res) => {
+app.post('/api/refresh', requireAuth, requireAdmin, async (req, res) => {
   const result = await syncFromStore();
   res.json({ ...result, meta: getSyncMeta() });
 });
