@@ -99,7 +99,7 @@ export default function App() {
             </div>
           </div>
           <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-            <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-line bg-night p-1">
+            <div className="flex w-full max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-line bg-night p-1 sm:w-auto">
               {RANGES.map((item) => (
                 <button
                   key={item.key}
@@ -112,6 +112,20 @@ export default function App() {
               ))}
             </div>
             {user.role === 'admin' && (
+              <a
+                href="https://mai-store-1.onrender.com/admin"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pill hover:border-mint/40 hover:text-mint"
+                title="لوحة تحكم المتجر"
+              >
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 9.5 4.6 4h14.8L21 9.5M3 9.5h18M3 9.5v10A1.5 1.5 0 0 0 4.5 21h15A1.5 1.5 0 0 0 21 19.5v-10M9 21v-6h6v6" />
+                </svg>
+                <span className="text-[11px] sm:text-xs">لوحة المتجر</span>
+              </a>
+            )}
+            {user.role === 'admin' && (
               <button
                 type="button"
                 onClick={() => setView('users')}
@@ -122,7 +136,7 @@ export default function App() {
                 <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M20 19v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.2a3.5 3.5 0 0 1 0 6.6" />
                 </svg>
-                <span className="hidden sm:inline">المستخدمين</span>
+                <span className="text-[11px] sm:text-xs">المستخدمين</span>
               </button>
             )}
             <button
@@ -135,7 +149,7 @@ export default function App() {
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M15 17l5-5-5-5M20 12H9M12 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6" />
               </svg>
-              <span className="hidden sm:inline">خروج</span>
+              <span className="text-[11px] sm:text-xs">خروج</span>
             </button>
             <span className="pill hidden md:inline-flex">
               <span className="h-1.5 w-1.5 rounded-full bg-mint" />
