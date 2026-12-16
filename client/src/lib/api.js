@@ -1,11 +1,15 @@
-export async function fetchOverview(range) {
-  const res = await fetch(`/api/overview?range=${range}`);
-  if (!res.ok) throw new Error('تعذر تحميل البيانات');
-  return res.json();
+async function request(path, options = {}) {
+  const res = await fetch(path, { credentials: 'same-origin', ...options });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const error = new Error(data.error || 'حصل خطأ');
+    error.status = res.status;
+    throw error;
+  }
+  return data;
 }
 
-export async function fetchProducts() {
-  const res = await fetch('/api/products');
-  if (!res.ok) throw new Error('تعذر تحميل المنتجات');
-  return res.json();
-}
+export const fetchMe = () => request('/api/auth/me');
+export const logout = () => request('/api/auth/logout', { method: 'POST' });
+export const fetchOverview = (range) => request(`/api/overview?range=${range}`);
+export const fetchProducts = () => request('/api/products');

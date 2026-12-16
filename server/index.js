@@ -4,9 +4,11 @@ const fs = require('fs');
 const express = require('express');
 const { db } = require('./db');
 const { syncFromStore, getSyncMeta, STORE_API_URL } = require('./sync');
+const { currentUser, setSessionCookie, clearSessionCookie, requireAuth, checkCredentials } = require('./auth');
 
 const app = express();
 const PORT = process.env.PORT || 4100;
+app.use(express.json({ limit: '20kb' }));
 const SYNC_INTERVAL_MS = Number(process.env.SYNC_INTERVAL_MS || 120000);
 
 const RANGES = { '7d': 7, '30d': 30, '90d': 90, '12m': 366 };
@@ -51,17 +53,52 @@ const delta = (current, previous) => {
   return Number((((current - previous) / previous) * 100).toFixed(1));
 };
 
+
+// ---------- auth ----------
+const attempts = new Map();
+function throttle(ip) {
+  const now = Date.now();
+  const entry = attempts.get(ip) || { count: 0, reset: now + 60000 };
+  if (now > entry.reset) { entry.count = 0; entry.reset = now + 60000; }
+  entry.count += 1;
+  attempts.set(ip, entry);
+  return entry.count > 10;
+}
+
+app.post('/api/auth/login', (req, res) => {
+  const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown';
+  if (throttle(ip)) return res.status(429).json({ error: 'محاولات كتير، استنى دقيقة وجرب تاني' });
+  const { email, password } = req.body || {};
+  if (!email || !password) return res.status(400).json({ error: 'اكتب الإيميل وكلمة المرور' });
+  if (!checkCredentials(email, password)) {
+    return res.status(401).json({ error: 'الإيميل أو كلمة المرور غير صحيحة' });
+  }
+  setSessionCookie(res, String(email).trim().toLowerCase());
+  res.json({ ok: true, user: { email: String(email).trim().toLowerCase(), name: 'مي محمود' } });
+});
+
+app.post('/api/auth/logout', (req, res) => {
+  clearSessionCookie(res);
+  res.json({ ok: true });
+});
+
+app.get('/api/auth/me', (req, res) => {
+  const user = currentUser(req);
+  if (!user) return res.status(401).json({ authenticated: false });
+  res.json({ authenticated: true, user });
+});
+
 app.get('/api/health', (req, res) => {
   const meta = getSyncMeta();
   res.json({ ok: true, service: 'sales-analytics-dashboard', source: STORE_API_URL, last_sync_at: meta.last_sync_at, orders: meta.order_count, time: new Date().toISOString() });
 });
 
-app.post('/api/refresh', async (req, res) => {
+app.post('/api/refresh', requireAuth, async (req, res) => {
   const result = await syncFromStore();
   res.json({ ...result, meta: getSyncMeta() });
 });
 
-app.get('/api/overview', (req, res) => {
+app.get('/api/overview', requireAuth, (req, res) => {
   const range = String(req.query.range || '30d');
   const { days, start, end, prevStart, prevEnd } = periodBounds(range);
 
@@ -161,7 +198,7 @@ app.get('/api/overview', (req, res) => {
   });
 });
 
-app.get('/api/products', (req, res) => {
+app.get('/api/products', requireAuth, (req, res) => {
   const rows = db.prepare(`
     SELECT p.id, p.name, p.category, p.price, p.cost,
       COALESCE(SUM(oi.qty), 0) AS units,

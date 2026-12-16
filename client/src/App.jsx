@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { fetchOverview } from './lib/api';
+import { fetchMe, logout, fetchOverview } from './lib/api';
+import Login from './pages/Login';
 import { egp, money, pct } from './lib/format';
 import KpiCard from './components/KpiCard';
 import RevenueChart from './components/RevenueChart';
@@ -17,6 +18,8 @@ const RANGES = [
 ];
 
 export default function App() {
+  const [user, setUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
   const [range, setRange] = useState('30d');
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -24,6 +27,16 @@ export default function App() {
   const [updatedAt, setUpdatedAt] = useState(null);
 
   useEffect(() => {
+    let alive = true;
+    fetchMe()
+      .then((payload) => alive && setUser(payload.user))
+      .catch(() => alive && setUser(null))
+      .finally(() => alive && setAuthLoading(false));
+    return () => { alive = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!user) return undefined;
     let alive = true;
     setLoading(true);
     setError('');
@@ -33,10 +46,33 @@ export default function App() {
         setData(payload);
         setUpdatedAt(new Date());
       })
-      .catch((err) => alive && setError(err.message))
+      .catch((err) => {
+        if (!alive) return;
+        if (err.status === 401) setUser(null);
+        else setError(err.message);
+      })
       .finally(() => alive && setLoading(false));
     return () => { alive = false; };
-  }, [range]);
+  }, [range, user]);
+
+  const signOut = async () => {
+    try {
+      await logout();
+    } finally {
+      setUser(null);
+      setData(null);
+    }
+  };
+
+  if (authLoading) {
+    return (
+      <div className="grid min-h-screen place-items-center text-sm text-slate-400">جاري التحقق من الجلسة...</div>
+    );
+  }
+
+  if (!user) {
+    return <Login onSuccess={(nextUser) => { setUser(nextUser); setRange('30d'); }} />;
+  }
 
   const revenueSeries = data?.series.map((row) => row.revenue) || [];
   const orderSeries = data?.series.map((row) => row.orders) || [];
@@ -69,7 +105,15 @@ export default function App() {
                 </button>
               ))}
             </div>
-            <span className="pill hidden sm:inline-flex">
+            <button
+              type="button"
+              onClick={signOut}
+              className="pill hidden sm:inline-flex hover:border-rose/40 hover:text-rose"
+              title={user?.email || ''}
+            >
+              خروج
+            </button>
+            <span className="pill hidden md:inline-flex">
               <span className="h-1.5 w-1.5 rounded-full bg-mint" />
               {data?.source?.last_sync_at
                 ? `مزامنة من مي ستور ${new Date(data.source.last_sync_at).toLocaleTimeString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit' })}`
