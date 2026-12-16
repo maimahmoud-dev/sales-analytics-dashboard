@@ -9,8 +9,8 @@ const STATUS_STYLES = {
 
 export default function RecentOrders({ data }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[540px] text-sm">
+    <div className="-mx-1 overflow-x-auto px-1">
+      <table className="w-full min-w-[460px] text-sm">
         <thead>
           <tr className="text-[11px] uppercase tracking-wide text-slate-500">
             <th className="pb-2 text-right font-semibold">التاريخ</th>

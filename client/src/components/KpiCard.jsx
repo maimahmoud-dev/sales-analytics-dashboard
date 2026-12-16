@@ -4,7 +4,7 @@ export default function KpiCard({ label, value, delta, suffix, series, color = '
   const positive = invert ? delta <= 0 : delta >= 0;
   const data = (series || []).map((point, index) => ({ index, value: point }));
   return (
-    <div className="panel flex flex-col justify-between gap-3">
+    <div className="panel flex min-w-0 flex-col justify-between gap-3">
       <div className="flex items-start justify-between gap-2">
         <p className="muted font-semibold">{label}</p>
         {delta !== undefined && (
@@ -14,7 +14,7 @@ export default function KpiCard({ label, value, delta, suffix, series, color = '
         )}
       </div>
       <div>
-        <p className="font-display text-2xl font-bold text-slate-50">{value}</p>
+        <p className="truncate font-display text-xl font-bold text-slate-50 sm:text-2xl">{value}</p>
       </div>
       {data.length > 1 && (
         <div className="h-10 -mb-1">

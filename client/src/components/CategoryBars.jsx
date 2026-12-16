@@ -5,7 +5,7 @@ const COLORS = ['#34d399', '#38bdf8', '#a78bfa', '#fbbf24', '#fb7185'];
 
 export default function CategoryBars({ data }) {
   return (
-    <div className="h-60 w-full">
+    <div className="h-52 w-full min-w-0 sm:h-60">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 8, left: -14, bottom: 0 }}>
           <CartesianGrid stroke="#232b36" strokeDasharray="3 3" vertical={false} />

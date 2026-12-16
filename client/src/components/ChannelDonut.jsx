@@ -6,7 +6,7 @@ const COLORS = ['#34d399', '#38bdf8', '#a78bfa', '#fbbf24', '#fb7185', '#94a3b8'
 export default function ChannelDonut({ data }) {
   const total = data.reduce((sum, row) => sum + row.revenue, 0);
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+    <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center">
       <div className="relative h-44 w-44 shrink-0 self-center">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
@@ -25,7 +25,7 @@ export default function ChannelDonut({ data }) {
           <p className="font-display text-sm font-bold text-slate-100">{money(total, true)}</p>
         </div>
       </div>
-      <ul className="flex-1 space-y-2">
+      <ul className="min-w-0 flex-1 space-y-2">
         {data.map((row, index) => (
           <li key={row.channel} className="flex items-center justify-between gap-2 text-xs">
             <span className="flex items-center gap-2 text-slate-300">

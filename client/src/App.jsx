@@ -56,14 +56,14 @@ export default function App() {
               <p className="text-[11px] text-slate-400">لوحة تحليلات لمتجر إلكتروني · بيانات تجريبية حقيقية من SQLite</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1 rounded-xl border border-line bg-night p-1">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+            <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-line bg-night p-1">
               {RANGES.map((item) => (
                 <button
                   key={item.key}
                   type="button"
                   onClick={() => setRange(item.key)}
-                  className={`tab ${range === item.key ? 'tab-active' : ''}`}
+                  className={`tab whitespace-nowrap ${range === item.key ? 'tab-active' : ''}`}
                 >
                   {item.label}
                 </button>
@@ -77,7 +77,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl space-y-4 px-4 py-6 sm:px-6">
+      <main className="mx-auto w-full max-w-7xl space-y-4 px-3 py-5 sm:px-6 sm:py-6">
         {error && <div className="rounded-xl border border-rose/30 bg-rose/10 px-4 py-3 text-sm text-rose">{error}</div>}
 
         {!data && loading && (
@@ -90,7 +90,7 @@ export default function App() {
 
         {data && (
           <>
-            <div className={`grid gap-4 sm:grid-cols-2 xl:grid-cols-3 ${loading ? 'opacity-60 transition' : ''}`}>
+            <div className={`grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3 ${loading ? 'opacity-60 transition' : ''}`}>
               <KpiCard label="الإيرادات" value={egp(data.kpis.revenue.value)} delta={data.kpis.revenue.delta} series={revenueSeries} color="#34d399" />
               <KpiCard label="عدد الطلبات" value={money(data.kpis.orders.value)} delta={data.kpis.orders.delta} series={orderSeries} color="#38bdf8" />
               <KpiCard label="متوسط قيمة الطلب" value={egp(data.kpis.aov.value)} delta={data.kpis.aov.delta} color="#a78bfa" />
@@ -99,8 +99,8 @@ export default function App() {
               <KpiCard label="القطع المباعة" value={money(data.kpis.units.value)} delta={data.kpis.units.delta} color="#fb7185" />
             </div>
 
-            <div className="grid gap-4 xl:grid-cols-[1.7fr_1fr]">
-              <section className="panel">
+            <div className="grid min-w-0 gap-4 xl:grid-cols-[1.7fr_1fr]">
+              <section className="panel min-w-0">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 className="panel-title">الإيرادات والطلبات</h2>
@@ -111,22 +111,22 @@ export default function App() {
                 <RevenueChart series={data.series} bucket={data.bucket} />
               </section>
 
-              <section className="panel">
+              <section className="panel min-w-0">
                 <h2 className="panel-title mb-4">قنوات التسويق</h2>
                 <ChannelDonut data={data.byChannel} />
               </section>
             </div>
 
-            <div className="grid gap-4 xl:grid-cols-3">
-              <section className="panel">
+            <div className="grid min-w-0 gap-4 sm:grid-cols-1 xl:grid-cols-3">
+              <section className="panel min-w-0">
                 <h2 className="panel-title mb-4">الإيرادات حسب القسم</h2>
                 <CategoryBars data={data.byCategory} />
               </section>
-              <section className="panel">
+              <section className="panel min-w-0">
                 <h2 className="panel-title mb-4">أعلى المحافظات</h2>
                 <GeoBars data={data.byGovernorate} />
               </section>
-              <section className="panel">
+              <section className="panel min-w-0">
                 <h2 className="panel-title mb-4">توزيع حالات الطلبات</h2>
                 <ul className="space-y-3">
                   {data.statusSplit.map((row) => {
@@ -152,15 +152,15 @@ export default function App() {
               </section>
             </div>
 
-            <div className="grid gap-4 xl:grid-cols-[1.4fr_1fr]">
-              <section className="panel">
+            <div className="grid min-w-0 gap-4 xl:grid-cols-[1.4fr_1fr]">
+              <section className="panel min-w-0">
                 <div className="mb-4 flex items-center justify-between">
                   <h2 className="panel-title">أفضل المنتجات</h2>
                   <span className="pill">مرتبة بالإيرادات</span>
                 </div>
                 <TopProducts data={data.topProducts} />
               </section>
-              <section className="panel">
+              <section className="panel min-w-0">
                 <div className="mb-4 flex items-center justify-between">
                   <h2 className="panel-title">أحدث الطلبات</h2>
                   <span className="pill">آخر 8 طلبات</span>
