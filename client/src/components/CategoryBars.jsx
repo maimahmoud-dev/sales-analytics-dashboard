@@ -7,10 +7,10 @@ export default function CategoryBars({ data }) {
   return (
     <div className="h-52 w-full min-w-0 sm:h-60">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 8, right: 8, left: -14, bottom: 0 }}>
+        <BarChart data={data} margin={{ top: 8, right: 6, left: 0, bottom: 0 }}>
           <CartesianGrid stroke="#232b36" strokeDasharray="3 3" vertical={false} />
           <XAxis dataKey="category" tick={{ fill: '#7c8899', fontSize: 11 }} tickLine={false} axisLine={{ stroke: '#232b36' }} />
-          <YAxis tick={{ fill: '#7c8899', fontSize: 11 }} tickLine={false} axisLine={false} tickFormatter={(value) => money(value, true)} />
+          <YAxis width={38} tick={{ fill: '#7c8899', fontSize: 10 }} tickLine={false} axisLine={false} tickFormatter={(value) => money(value, true)} />
           <Tooltip
             cursor={{ fill: 'rgba(148,163,184,0.06)' }}
             formatter={(value) => [`${money(value)} ج.م`, 'الإيرادات']}
