@@ -93,3 +93,9 @@ STORE_API_URL=http://localhost:4000 STORE_API_KEY=localkey npm start   # :4100
 ## التقنيات
 
 React 18 · Recharts 2 · Vite 5 · Tailwind CSS 3 · Node.js · Express 4 · SQLite (better-sqlite3)
+
+## Copyright
+
+© 2026 Mai Mahmoud Kamal Muhammed. All rights reserved.
+
+This project and its contents are the property of Mai Mahmoud Kamal Muhammed. It is published for viewing and evaluation only. Copying, reuse, modification or redistribution, in whole or in part, needs prior written permission. See [LICENSE](LICENSE).
