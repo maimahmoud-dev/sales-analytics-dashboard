@@ -4,7 +4,10 @@ const fs = require('fs');
 const express = require('express');
 const { db } = require('./db');
 const { syncFromStore, getSyncMeta, STORE_API_URL } = require('./sync');
-const { currentUser, setSessionCookie, clearSessionCookie, requireAuth, checkCredentials } = require('./auth');
+const {
+  currentUser, setSessionCookie, clearSessionCookie, requireAuth, requireAdmin, checkCredentials,
+  seedUsers, listUsers, createUser, updateUser, deleteUser
+} = require('./auth');
 
 const app = express();
 const PORT = process.env.PORT || 4100;
@@ -65,16 +68,20 @@ function throttle(ip) {
   return entry.count > 10;
 }
 
-app.post('/api/auth/login', (req, res) => {
+app.post('/api/auth/login', async (req, res) => {
   const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown';
   if (throttle(ip)) return res.status(429).json({ error: 'محاولات كتير، استنى دقيقة وجرب تاني' });
   const { email, password } = req.body || {};
   if (!email || !password) return res.status(400).json({ error: 'اكتب الإيميل وكلمة المرور' });
-  if (!checkCredentials(email, password)) {
-    return res.status(401).json({ error: 'الإيميل أو كلمة المرور غير صحيحة' });
+  try {
+    const user = await checkCredentials(email, password);
+    if (!user) return res.status(401).json({ error: 'الإيميل أو كلمة المرور غير صحيحة' });
+    setSessionCookie(res, user);
+    res.json({ ok: true, user });
+  } catch (error) {
+    console.error('[auth] login failed', error);
+    res.status(500).json({ error: 'مش قادر أسجل الدخول دلوقتي، جرب تاني' });
   }
-  setSessionCookie(res, String(email).trim().toLowerCase());
-  res.json({ ok: true, user: { email: String(email).trim().toLowerCase(), name: 'مي محمود' } });
 });
 
 app.post('/api/auth/logout', (req, res) => {
@@ -86,6 +93,40 @@ app.get('/api/auth/me', (req, res) => {
   const user = currentUser(req);
   if (!user) return res.status(401).json({ authenticated: false });
   res.json({ authenticated: true, user });
+});
+
+// ---------- users (admin only) ----------
+const userRoutes = (handler) => async (req, res) => {
+  try {
+    await handler(req, res);
+  } catch (error) {
+    const status = error.status || 500;
+    if (status >= 500) console.error('[users]', error);
+    res.status(status).json({ error: error.message || 'حصل خطأ' });
+  }
+};
+
+app.get('/api/users', requireAuth, requireAdmin, (req, res) => {
+  res.json({ users: listUsers(), me: req.user });
+});
+
+app.post('/api/users', requireAuth, requireAdmin, userRoutes(async (req, res) => {
+  const { name, email, password, role } = req.body || {};
+  const user = await createUser({ name, email, password, role });
+  res.status(201).json({ ok: true, user });
+}));
+
+app.patch('/api/users/:id', requireAuth, requireAdmin, userRoutes(async (req, res) => {
+  const user = await updateUser(req.params.id, req.body || {}, req.user);
+  res.json({ ok: true, user });
+}));
+
+app.delete('/api/users/:id', requireAuth, requireAdmin, (req, res) => {
+  try {
+    res.json(deleteUser(req.params.id, req.user));
+  } catch (error) {
+    res.status(error.status || 500).json({ error: error.message || 'حصل خطأ' });
+  }
 });
 
 app.get('/api/health', (req, res) => {
@@ -224,6 +265,7 @@ app.use((req, res) => res.status(404).json({ error: 'Not found' }));
 
 app.listen(PORT, async () => {
   console.log(`Sales dashboard running on http://localhost:${PORT}`);
+  await seedUsers();
   let result = await syncFromStore();
   let attempts = 0;
   while (!result.ok && attempts < 20) {

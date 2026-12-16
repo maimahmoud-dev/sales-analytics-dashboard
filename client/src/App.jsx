@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { fetchMe, logout, fetchOverview } from './lib/api';
 import Login from './pages/Login';
+import Users from './pages/Users';
 import { egp, money, pct } from './lib/format';
 import KpiCard from './components/KpiCard';
 import RevenueChart from './components/RevenueChart';
@@ -25,6 +26,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [updatedAt, setUpdatedAt] = useState(null);
+  const [view, setView] = useState('dashboard');
 
   useEffect(() => {
     let alive = true;
@@ -71,7 +73,11 @@ export default function App() {
   }
 
   if (!user) {
-    return <Login onSuccess={(nextUser) => { setUser(nextUser); setRange('30d'); }} />;
+    return <Login onSuccess={(nextUser) => { setUser(nextUser); setView('dashboard'); setRange('30d'); }} />;
+  }
+
+  if (view === 'users' && user.role === 'admin') {
+    return <Users me={user} onBack={() => setView('dashboard')} />;
   }
 
   const revenueSeries = data?.series.map((row) => row.revenue) || [];
@@ -105,13 +111,31 @@ export default function App() {
                 </button>
               ))}
             </div>
+            {user.role === 'admin' && (
+              <button
+                type="button"
+                onClick={() => setView('users')}
+                className="pill hover:border-mint/40 hover:text-mint"
+                title="إدارة المستخدمين"
+                aria-label="إدارة المستخدمين"
+              >
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M20 19v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.2a3.5 3.5 0 0 1 0 6.6" />
+                </svg>
+                <span className="hidden sm:inline">المستخدمين</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={signOut}
-              className="pill hidden sm:inline-flex hover:border-rose/40 hover:text-rose"
+              className="pill hover:border-rose/40 hover:text-rose"
               title={user?.email || ''}
+              aria-label="خروج"
             >
-              خروج
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M15 17l5-5-5-5M20 12H9M12 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6" />
+              </svg>
+              <span className="hidden sm:inline">خروج</span>
             </button>
             <span className="pill hidden md:inline-flex">
               <span className="h-1.5 w-1.5 rounded-full bg-mint" />
