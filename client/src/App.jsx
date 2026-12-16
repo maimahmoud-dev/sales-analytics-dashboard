@@ -259,7 +259,8 @@ export default function App() {
       </main>
 
       <footer className="mx-auto max-w-7xl px-4 pb-8 text-center text-[11px] text-slate-500 sm:px-6">
-        مشروع بورتفوليو تجريبي · React + Node + SQLite · بيانات حقيقية متزامنة من متجر مي ستور
+        <p>مشروع بورتفوليو تجريبي · React + Node + SQLite · بيانات حقيقية متزامنة من متجر مي ستور</p>
+        <p className="mt-1.5 text-slate-500">© 2026 Mai Mahmoud Kamal Muhammed. All rights reserved.</p>
       </footer>
     </div>
   );
