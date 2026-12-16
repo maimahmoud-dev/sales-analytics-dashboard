@@ -209,7 +209,7 @@ export default function Users({ me, onBack }) {
       </main>
 
       <footer className="mx-auto max-w-5xl px-4 pb-8 text-center text-[11px] text-slate-500 sm:px-6">
-        <p className="text-slate-500">© 2026 Mai Mahmoud Kamal Muhammed. All rights reserved.</p>
+        <p dir="ltr" className="text-slate-500">© 2026 Mai Mahmoud Kamal Muhammed. All rights reserved.</p>
       </footer>
     </div>
   );
