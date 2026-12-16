@@ -3,6 +3,8 @@ import { dayLabel, money, STATUS_LABELS } from '../lib/format';
 const STATUS_STYLES = {
   delivered: 'bg-mint/10 text-mint',
   shipped: 'bg-sky/10 text-sky',
+  preparing: 'bg-violet/10 text-violet',
+  confirmed: 'bg-sky/10 text-sky',
   pending: 'bg-amber/10 text-amber',
   cancelled: 'bg-rose/10 text-rose'
 };

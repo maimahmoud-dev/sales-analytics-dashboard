@@ -133,8 +133,8 @@ export default function App() {
                 <ul className="space-y-3">
                   {data.statusSplit.map((row) => {
                     const total = data.statusSplit.reduce((sum, item) => sum + item.count, 0) || 1;
-                    const labels = { delivered: 'تم التسليم', shipped: 'تم الشحن', pending: 'قيد الانتظار', cancelled: 'ملغي' };
-                    const colors = { delivered: 'bg-mint', shipped: 'bg-sky', pending: 'bg-amber', cancelled: 'bg-rose' };
+                    const labels = { delivered: 'تم التسليم', shipped: 'تم الشحن', preparing: 'جاري التجهيز', confirmed: 'تم التأكيد', pending: 'قيد الانتظار', cancelled: 'ملغي' };
+                    const colors = { delivered: 'bg-mint', shipped: 'bg-sky', preparing: 'bg-violet', confirmed: 'bg-sky', pending: 'bg-amber', cancelled: 'bg-rose' };
                     return (
                       <li key={row.status}>
                         <div className="mb-1 flex items-center justify-between text-xs">

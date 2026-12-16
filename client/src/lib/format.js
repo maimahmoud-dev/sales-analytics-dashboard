@@ -29,6 +29,8 @@ export const dayLabel = (value) => {
 export const STATUS_LABELS = {
   delivered: 'تم التسليم',
   shipped: 'تم الشحن',
+  preparing: 'جاري التجهيز',
+  confirmed: 'تم التأكيد',
   pending: 'قيد الانتظار',
   cancelled: 'ملغي'
 };
