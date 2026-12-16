@@ -10,13 +10,13 @@ const STATUS_STYLES = {
 export default function RecentOrders({ data }) {
   return (
     <div className="-mx-1 overflow-x-auto px-1">
-      <table className="w-full min-w-[460px] text-sm">
+      <table className="w-full text-sm">
         <thead>
           <tr className="text-[11px] uppercase tracking-wide text-slate-500">
             <th className="pb-2 text-right font-semibold">التاريخ</th>
             <th className="pb-2 text-right font-semibold">العميل</th>
-            <th className="pb-2 text-right font-semibold">القناة</th>
-            <th className="pb-2 text-right font-semibold">المحافظة</th>
+            <th className="hidden pb-2 text-right font-semibold sm:table-cell">القناة</th>
+            <th className="hidden pb-2 text-right font-semibold md:table-cell">المحافظة</th>
             <th className="pb-2 text-right font-semibold">القيمة</th>
             <th className="pb-2 text-right font-semibold">الحالة</th>
           </tr>
@@ -26,8 +26,8 @@ export default function RecentOrders({ data }) {
             <tr key={row.id}>
               <td className="py-2.5 text-slate-400">{dayLabel(row.date)}</td>
               <td className="py-2.5 text-slate-200">{row.customer}</td>
-              <td className="py-2.5 text-slate-400">{row.channel}</td>
-              <td className="py-2.5 text-slate-400">{row.governorate}</td>
+              <td className="hidden py-2.5 text-slate-400 sm:table-cell">{row.channel}</td>
+              <td className="hidden py-2.5 text-slate-400 md:table-cell">{row.governorate}</td>
               <td className="py-2.5 font-semibold text-slate-200">{money(row.total)}</td>
               <td className="py-2.5">
                 <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${STATUS_STYLES[row.status] || 'bg-slate-700 text-slate-300'}`}>
