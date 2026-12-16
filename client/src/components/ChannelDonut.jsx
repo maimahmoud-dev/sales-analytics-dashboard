@@ -33,7 +33,7 @@ export default function ChannelDonut({ data }) {
               {row.channel}
             </span>
             <span className="text-slate-400">
-              {((row.revenue / total) * 100).toFixed(1)}% · {row.conversion}% تحويل
+              {((row.revenue / total) * 100).toFixed(1)}% · {row.orders} طلب
             </span>
           </li>
         ))}

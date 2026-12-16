@@ -53,7 +53,7 @@ export default function App() {
             </span>
             <div>
               <h1 className="font-display text-base font-bold text-slate-50">تحليلات المبيعات</h1>
-              <p className="text-[11px] text-slate-400">لوحة تحليلات لمتجر إلكتروني · بيانات تجريبية حقيقية من SQLite</p>
+              <p className="text-[11px] text-slate-400">لوحة تحليلات متجر مي ستور · البيانات متزامنة من قاعدة بيانات المتجر</p>
             </div>
           </div>
           <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
@@ -71,7 +71,9 @@ export default function App() {
             </div>
             <span className="pill hidden sm:inline-flex">
               <span className="h-1.5 w-1.5 rounded-full bg-mint" />
-              {updatedAt ? `آخر تحديث ${updatedAt.toLocaleTimeString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit' })}` : 'جاري التحميل'}
+              {data?.source?.last_sync_at
+                ? `مزامنة من مي ستور ${new Date(data.source.last_sync_at).toLocaleTimeString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit' })}`
+                : 'جاري التحميل'}
             </span>
           </div>
         </div>
@@ -94,7 +96,7 @@ export default function App() {
               <KpiCard label="الإيرادات" value={egp(data.kpis.revenue.value)} delta={data.kpis.revenue.delta} series={revenueSeries} color="#34d399" />
               <KpiCard label="عدد الطلبات" value={money(data.kpis.orders.value)} delta={data.kpis.orders.delta} series={orderSeries} color="#38bdf8" />
               <KpiCard label="متوسط قيمة الطلب" value={egp(data.kpis.aov.value)} delta={data.kpis.aov.delta} color="#a78bfa" />
-              <KpiCard label="معدل التحويل" value={`${data.kpis.conversion.value}%`} delta={data.kpis.conversion.delta} suffix=" نقطة" color="#fbbf24" />
+              <KpiCard label="نسبة الإلغاء" value={`${data.kpis.cancelRate.value}%`} delta={data.kpis.cancelRate.delta} suffix=" نقطة" color="#fbbf24" invert />
               <KpiCard label="هامش الربح" value={`${data.kpis.margin.value}%`} delta={data.kpis.margin.delta} suffix=" نقطة" color="#34d399" />
               <KpiCard label="القطع المباعة" value={money(data.kpis.units.value)} delta={data.kpis.units.delta} color="#fb7185" />
             </div>
@@ -147,7 +149,9 @@ export default function App() {
                   })}
                 </ul>
                 <div className="mt-5 rounded-xl border border-line bg-night p-3 text-xs leading-relaxed text-slate-400">
-                  معدل التحويل بيتحسب من عدد الزيارات المسجلة على كل قناة مقابل الطلبات الفعلية.
+                  {data.source?.last_error
+                    ? `آخر مزامنة فيها مشكلة: ${data.source.last_error}`
+                    : `مصدر البيانات: ${data.source?.store || 'مي ستور'} — آخر مزامنة ${data.source?.synced_orders || 0} طلب.`}
                 </div>
               </section>
             </div>
@@ -173,7 +177,7 @@ export default function App() {
       </main>
 
       <footer className="mx-auto max-w-7xl px-4 pb-8 text-center text-[11px] text-slate-500 sm:px-6">
-        مشروع بورتفوليو تجريبي · React + Node + SQLite · البيانات مولّدة برمجياً لمحاكاة 18 شهر من المبيعات
+        مشروع بورتفوليو تجريبي · React + Node + SQLite · بيانات حقيقية متزامنة من متجر مي ستور
       </footer>
     </div>
   );
