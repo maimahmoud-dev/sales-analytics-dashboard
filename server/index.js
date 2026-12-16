@@ -9,7 +9,7 @@ const app = express();
 const PORT = process.env.PORT || 4100;
 const SYNC_INTERVAL_MS = Number(process.env.SYNC_INTERVAL_MS || 120000);
 
-const RANGES = { '7d': 7, '30d': 30, '90d': 90, '12m': 365 };
+const RANGES = { '7d': 7, '30d': 30, '90d': 90, '12m': 366 };
 const rangeDays = (range) => RANGES[range] || 30;
 
 function periodBounds(range) {
