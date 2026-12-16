@@ -163,6 +163,13 @@ async function seedUsers() {
   }
 }
 
+// The public demo account, used by the /demo entry point on the portfolio.
+function demoAccount() {
+  const row = findByEmail(DEMO.email);
+  if (!row || !row.active) return null;
+  return publicUser(row);
+}
+
 // ---------- user management ----------
 function listUsers() {
   return db.prepare('SELECT * FROM users ORDER BY created_at ASC, id ASC').all().map(publicUser);
@@ -237,6 +244,7 @@ module.exports = {
   requireAdmin,
   checkCredentials,
   seedUsers,
+  demoAccount,
   listUsers,
   createUser,
   updateUser,

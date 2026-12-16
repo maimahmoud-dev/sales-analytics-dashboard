@@ -6,7 +6,7 @@ const { db } = require('./db');
 const { syncFromStore, getSyncMeta, STORE_API_URL } = require('./sync');
 const {
   currentUser, setSessionCookie, clearSessionCookie, requireAuth, requireAdmin, checkCredentials,
-  seedUsers, listUsers, createUser, updateUser, deleteUser
+  seedUsers, demoAccount, listUsers, createUser, updateUser, deleteUser
 } = require('./auth');
 
 const app = express();
@@ -250,6 +250,17 @@ app.get('/api/products', requireAuth, (req, res) => {
     GROUP BY p.id ORDER BY revenue DESC
   `).all();
   res.json({ products: rows });
+});
+
+// Public read-only demo for the portfolio link: opens the dashboard signed in as
+// the demo viewer account. It never signs anyone in as an admin, and an existing
+// session is left alone.
+app.get('/demo', (req, res) => {
+  if (currentUser(req)) return res.redirect(302, '/');
+  const demo = demoAccount();
+  if (!demo) return res.redirect(302, '/');
+  setSessionCookie(res, demo);
+  res.redirect(302, '/');
 });
 
 const clientDist = path.join(__dirname, '..', 'client', 'dist');
