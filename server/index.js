@@ -209,10 +209,16 @@ app.get('/api/overview', requireAuth, (req, res) => {
     SELECT o.status AS status, COUNT(*) AS count FROM orders o WHERE ${dayOf} BETWEEN ? AND ? GROUP BY o.status
   `).all(start, end);
 
+  // The public /demo session is a viewer: it must not see a customer's name.
+  // The label keeps the order number so the row is still identifiable.
   const recentOrders = db.prepare(`
-    SELECT o.id, ${dayOf} AS date, o.channel, o.governorate, o.customer, o.status, o.total
+    SELECT o.id, o.external_ref AS ref, ${dayOf} AS date, o.channel, o.governorate, o.customer, o.status, o.total
     FROM orders o ORDER BY o.order_date DESC, o.id DESC LIMIT 8
-  `).all();
+  `).all().map((row) => {
+    const { ref, ...order } = row;
+    if (req.user.role === 'viewer') order.customer = `عميل #${ref || row.id}`;
+    return order;
+  });
 
   const meta = getSyncMeta();
 
